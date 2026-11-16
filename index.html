@@ -2551,17 +2551,17 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
         if (!file || !newMangel) return;
         setNewMangel(p => ({...p, uploading: true}));
         try {
-          const compressed = await compressImage(file);
-          const filename = `${token}/${newMangel.raum}_${Date.now()}.jpg`;
+          const bild = await compressImage(file);
+          const filename = `${token}/${newMangel.raum}_${Date.now()}.${bild.ext}`;
           const { error } = await supabase.storage
             .from("handover-photos")
-            .upload(filename, compressed, { contentType: "image/jpeg", upsert: false });
+            .upload(filename, bild.blob, { contentType: bild.type, upsert: false });
           if (error) throw error;
           const { data: urlData } = supabase.storage.from("handover-photos").getPublicUrl(filename);
           setNewMangel(p => ({...p, tempPath: filename, tempUrl: urlData.publicUrl, uploading: false}));
         } catch (e) {
           setNewMangel(p => ({...p, uploading: false}));
-          alert(t("Foto-Upload fehlgeschlagen: ","Photo upload failed: ") + (e.message || e));
+          alert(t("Foto-Upload fehlgeschlagen: ","Photo upload failed: ") + ((e && e.message) || t("Bitte versuche es nochmals oder wähle ein anderes Foto.", "Please try again or choose another photo.")));
         }
       }
       
@@ -2589,45 +2589,20 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
         }
       }
       
-      // Bild komprimieren (shared helper)
+      // Bild komprimieren (shared helper). Kann der Browser das Bild nicht lesen (z.B. HEIC vom iPhone in Chrome),
+      // wird das Original hochgeladen statt abzubrechen.
       function compressImage(file) {
-        return new Promise((resolve, reject) => {
+        const original = () => {
+          const ext = ((file.name || "").match(/\.(\w+)$/) || [, "jpg"])[1].toLowerCase();
+          return { blob: file, ext, type: file.type || "application/octet-stream" };
+        };
+        if (file.type && !/^image\//.test(file.type)) return Promise.reject(new Error(t("Bitte ein Foto auswählen (JPG, PNG oder HEIC).", "Please choose a photo (JPG, PNG or HEIC).")));
+        return new Promise((resolve) => {
           const reader = new FileReader();
           reader.onload = e => {
             const img = new Image();
             img.onload = () => {
-              const canvas = document.createElement("canvas");
-              const MAX = 1600;
-              let w = img.width, h = img.height;
-              if (w > MAX || h > MAX) {
-                if (w > h) { h = h * (MAX/w); w = MAX; }
-                else { w = w * (MAX/h); h = MAX; }
-              }
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, w, h);
-              canvas.toBlob(blob => resolve(blob), "image/jpeg", 0.85);
-            };
-            img.onerror = reject;
-            img.src = e.target.result;
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-      
-      // Foto hochladen mit Komprimierung
-      async function uploadPhoto(file, raumKey) {
-        if (!file) return;
-        setUploadingRaum(raumKey);
-        try {
-          // Komprimieren via canvas
-          const compressed = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = e => {
-              const img = new Image();
-              img.onload = () => {
+              try {
                 const canvas = document.createElement("canvas");
                 const MAX = 1600;
                 let w = img.width, h = img.height;
@@ -2637,21 +2612,28 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
                 }
                 canvas.width = w;
                 canvas.height = h;
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, w, h);
-                canvas.toBlob(blob => resolve(blob), "image/jpeg", 0.85);
-              };
-              img.onerror = reject;
-              img.src = e.target.result;
+                canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                canvas.toBlob(blob => resolve(blob ? { blob, ext: "jpg", type: "image/jpeg" } : original()), "image/jpeg", 0.85);
+              } catch (_) { resolve(original()); }
             };
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-          
-          const filename = `${token}/${raumKey}_${Date.now()}.jpg`;
+            img.onerror = () => resolve(original());
+            img.src = e.target.result;
+          };
+          reader.onerror = () => resolve(original());
+          reader.readAsDataURL(file);
+        });
+      }
+      
+      // Foto hochladen mit Komprimierung
+      async function uploadPhoto(file, raumKey) {
+        if (!file) return;
+        setUploadingRaum(raumKey);
+        try {
+          const bild = await compressImage(file);
+          const filename = `${token}/${raumKey}_${Date.now()}.${bild.ext}`;
           const { data, error } = await supabase.storage
             .from("handover-photos")
-            .upload(filename, compressed, { contentType: "image/jpeg", upsert: false });
+            .upload(filename, bild.blob, { contentType: bild.type, upsert: false });
           
           if (error) throw error;
           
@@ -2675,7 +2657,7 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             updated_at: new Date().toISOString()
           }).eq("token", token);
         } catch (e) {
-          alert(t("Foto-Upload fehlgeschlagen: ","Photo upload failed: ") + (e.message || e));
+          alert(t("Foto-Upload fehlgeschlagen: ","Photo upload failed: ") + ((e && e.message) || t("Bitte versuche es nochmals oder wähle ein anderes Foto.", "Please try again or choose another photo.")));
         }
         setUploadingRaum(null);
       }
