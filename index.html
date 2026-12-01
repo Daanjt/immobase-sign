@@ -1829,8 +1829,8 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             if (dbErr) {
               setError({
                 icon: "⚠️",
-                title: "Fehler beim Laden",
-                message: "Der Vertrag konnte nicht geladen werden. Bitte versuche es später erneut oder kontaktiere D&T Homes.",
+                title: t("Fehler beim Laden", "Loading error"),
+                message: t("Der Vertrag konnte nicht geladen werden. Bitte versuche es später erneut oder kontaktiere D&T Homes.", "The contract could not be loaded. Please try again later or contact D&T Homes."),
                 code: "DB_ERROR"
               });
               setLoading(false);
@@ -1840,20 +1840,27 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             if (!data) {
               setError({
                 icon: "🔍",
-                title: "Vertrag nicht gefunden",
-                message: "Dieser Link ist ungültig oder existiert nicht mehr. Bitte überprüfe den Link aus deiner E-Mail oder kontaktiere D&T Homes.",
+                title: t("Vertrag nicht gefunden", "Contract not found"),
+                message: t("Dieser Link ist ungültig oder existiert nicht mehr. Bitte überprüfe den Link aus deiner E-Mail oder kontaktiere D&T Homes.", "This link is invalid or no longer exists. Please check the link in your email or contact D&T Homes."),
                 code: "NOT_FOUND"
               });
               setLoading(false);
               return;
             }
             
+            // Sprache: ?lang= hat Vorrang, sonst die Sprache aus dem Vertrag (sonst wären Statusmeldungen immer deutsch)
+            let qLang = ""; try { qLang = new URLSearchParams(location.search).get("lang") || ""; } catch (_) {}
+            const cdl = data.contract_data || {};
+            const vLang = qLang === "en" || qLang === "de" ? qLang : ([cdl.sprache, cdl.lang, cdl.bewerber && cdl.bewerber.sprache].includes("en") ? "en" : lang);
+            if (vLang !== lang) setLang(vLang);
+            const tv = (de, en) => (vLang === "en" ? en : de);
+
             // 2. Status-Checks
             if (data.status === "storniert" || data.status === "zurueckgezogen") {
               setError({
                 icon: "🚫",
-                title: "Vertrag zurückgezogen",
-                message: "Dieser Vertrag wurde von D&T Homes zurückgezogen und ist nicht mehr gültig. Bitte kontaktiere uns für weitere Informationen.",
+                title: tv("Vertrag zurückgezogen", "Contract withdrawn"),
+                message: tv("Dieser Vertrag wurde von D&T Homes zurückgezogen und ist nicht mehr gültig. Bitte kontaktiere uns für weitere Informationen.", "This contract has been withdrawn by D&T Homes and is no longer valid. Please contact us for more information."),
                 code: "WITHDRAWN"
               });
               setContract(data);
@@ -1864,8 +1871,8 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             if (data.status === "signiert") {
               setError({
                 icon: "✓",
-                title: "Bereits unterzeichnet",
-                message: `Dieser Vertrag wurde bereits am ${formatDateTime(data.signed_at)} unterzeichnet. Du erhältst das fertige PDF per E-Mail.`,
+                title: tv("Bereits unterzeichnet", "Already signed"),
+                message: tv(`Dieser Vertrag wurde bereits am ${formatDateTime(data.signed_at)} unterzeichnet. Du erhältst das fertige PDF per E-Mail.`, `This contract was already signed on ${formatDateTime(data.signed_at)}. You will receive the final PDF by email.`),
                 code: "ALREADY_SIGNED"
               });
               setContract(data);
@@ -1876,10 +1883,10 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             if (data.status === "mieter_signiert") {
               setError({
                 icon: "✓",
-                title: t("Bereits unterzeichnet","Already signed"),
+                title: tv("Bereits unterzeichnet","Already signed"),
                 message: data.signed_at
-                  ? t(`Du hast diesen Vertrag am ${formatDateTime(data.signed_at)} unterzeichnet. Es ist nichts weiter zu tun. Sobald D&T Homes gegengezeichnet hat, erhältst du das fertige PDF per E-Mail.`,`You signed this contract on ${formatDateTime(data.signed_at)}. Nothing else is needed. As soon as D&T Homes has countersigned, you will receive the final PDF by email.`)
-                  : t("Du hast diesen Vertrag bereits unterzeichnet. Es ist nichts weiter zu tun. Sobald D&T Homes gegengezeichnet hat, erhältst du das fertige PDF per E-Mail.","You have already signed this contract. Nothing else is needed. As soon as D&T Homes has countersigned, you will receive the final PDF by email."),
+                  ? tv(`Du hast diesen Vertrag am ${formatDateTime(data.signed_at)} unterzeichnet. Es ist nichts weiter zu tun. Sobald D&T Homes gegengezeichnet hat, erhältst du das fertige PDF per E-Mail.`,`You signed this contract on ${formatDateTime(data.signed_at)}. Nothing else is needed. As soon as D&T Homes has countersigned, you will receive the final PDF by email.`)
+                  : tv("Du hast diesen Vertrag bereits unterzeichnet. Es ist nichts weiter zu tun. Sobald D&T Homes gegengezeichnet hat, erhältst du das fertige PDF per E-Mail.","You have already signed this contract. Nothing else is needed. As soon as D&T Homes has countersigned, you will receive the final PDF by email."),
                 code: "ALREADY_SIGNED"
               });
               setContract(data);
@@ -1891,8 +1898,8 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             if (expired) {
               setError({
                 icon: "⏰",
-                title: "Link abgelaufen",
-                message: `Dieser Vertragslink ist seit dem ${formatDate(data.expires_at)} abgelaufen. Bitte kontaktiere D&T Homes für einen neuen Link.`,
+                title: tv("Link abgelaufen", "Link expired"),
+                message: tv(`Dieser Vertragslink ist seit dem ${formatDate(data.expires_at)} abgelaufen. Bitte kontaktiere D&T Homes für einen neuen Link.`, `This contract link expired on ${formatDate(data.expires_at)}. Please contact D&T Homes for a new link.`),
                 code: "EXPIRED"
               });
               setContract(data);
@@ -1955,8 +1962,8 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             console.error("Load error:", e);
             setError({
               icon: "⚠️",
-              title: "Unerwarteter Fehler",
-              message: "Bitte lade die Seite neu oder kontaktiere D&T Homes.",
+              title: t("Unerwarteter Fehler", "Unexpected error"),
+              message: t("Bitte lade die Seite neu oder kontaktiere D&T Homes.", "Please reload the page or contact D&T Homes."),
               code: "UNEXPECTED"
             });
             setLoading(false);
