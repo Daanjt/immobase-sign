@@ -1043,6 +1043,23 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
           borderTop: "1px solid #e1d8c5"
         }}>{title}</div>
       );
+      if (contract.contract_type === "verlaengerung" || contract.contract_type === "nachtrag") {
+        const vbody = (
+          <>
+            <div className="card-title">{t("📋 Verlängerung","📋 Extension")}</div>
+            <Sec title={t("Mietobjekt","Rental object")} />
+            <Row label={t("Wohnung","Apartment")} value={`${apt.id || "-"} · ${aptAdresse}`} bold />
+            {istWohnung
+              ? <Row label={t("Mietobjekt","Rental object")} value={t("Ganze Wohnung","Entire apartment")} bold />
+              : (v.zimmerId && <Row label={t("Zimmer","Room")} value={v.zimmerId} bold />)}
+            <Sec title={t("Verlängerung","Extension")} />
+            {(v.mietende || v.auszug) && <Row label={t("Verlängert bis und mit","Extended up to and including")} value={formatDate(v.mietende || v.auszug)} bold />}
+            <div style={{fontSize:12.5,color:"#5a5448",marginTop:8,lineHeight:1.5}}>{t("Alle übrigen Bedingungen deines bestehenden Untermietvertrags (Miete, Nebenkosten, Kaution, Hausordnung) bleiben unverändert.","All other terms of your existing sublease agreement (rent, additional costs, deposit, house rules) remain unchanged.")}</div>
+            {contract.expires_at && (<><Sec title={t("Vertrag","Contract")} /><Row label={t("Link gültig bis","Link valid until")} value={formatDate(contract.expires_at)} /></>)}
+          </>
+        );
+        return bare ? vbody : <div className="card">{vbody}</div>;
+      }
       if (contract.contract_type === "parkplatz") {
         const pp = data.parkplatz || {};
         const pbody = (
@@ -1544,6 +1561,8 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
       ["Zum Zeitpunkt der Zimmerübergabe kann die Wohnung je nach Datum noch nicht vollständig möbliert sein. Die Möblierung erfolgt in der Regel innerhalb der ersten Tage nach Schlüsselübergabe oder nach vorgängiger Absprache.","At the time of the room handover, the apartment may not yet be fully furnished depending on the date. Furnishing usually takes place within the first few days after the key handover or by prior arrangement."],
       ["Beide Parteien können den Mietvertrag vor Ablauf der vereinbarten Mietdauer ordentlich kündigen. Die Kündigungsfrist beträgt ","Both parties may terminate the contract ordinarily before the end of the agreed term. The notice period is "],
       [" Monat auf das Ende eines Monats, ausser auf Ende Dezember. Die Kündigung hat schriftlich per Einschreiben oder als elektronisch signiertes PDF zu erfolgen."," month to the end of a month, except end of December. Termination must be made in writing by registered letter or as an electronically signed PDF."],
+      [" Monate auf das Ende eines Monats, ausser auf Ende Dezember. Die Kündigung hat schriftlich per Einschreiben, als elektronisch signiertes PDF oder über das Mieterportal von D&amp;T Homes (mieter.dthomes.ch) zu erfolgen. Eine über das Mieterportal eingereichte Kündigung gilt als schriftlich erfolgt und wird vom Hauptmieter schriftlich bestätigt. Massgebend für die Einhaltung der Frist ist der Zeitpunkt des Eingangs beim Hauptmieter."," months to the end of a month, except end of December. Termination must be made in writing by registered letter, as an electronically signed PDF or via the D&amp;T Homes tenant portal (mieter.dthomes.ch). A termination submitted via the tenant portal counts as made in writing and will be confirmed in writing by the main tenant. Compliance with the notice period is determined by the date of receipt by the main tenant."],
+      [" Monat auf das Ende eines Monats, ausser auf Ende Dezember. Die Kündigung hat schriftlich per Einschreiben, als elektronisch signiertes PDF oder über das Mieterportal von D&amp;T Homes (mieter.dthomes.ch) zu erfolgen. Eine über das Mieterportal eingereichte Kündigung gilt als schriftlich erfolgt und wird vom Hauptmieter schriftlich bestätigt. Massgebend für die Einhaltung der Frist ist der Zeitpunkt des Eingangs beim Hauptmieter."," month to the end of a month, except end of December. Termination must be made in writing by registered letter, as an electronically signed PDF or via the D&amp;T Homes tenant portal (mieter.dthomes.ch). A termination submitted via the tenant portal counts as made in writing and will be confirmed in writing by the main tenant. Compliance with the notice period is determined by the date of receipt by the main tenant."],
       [" Monate auf das Ende eines Monats, ausser auf Ende Dezember. Die Kündigung hat schriftlich per Einschreiben oder als elektronisch signiertes PDF zu erfolgen."," months to the end of a month, except end of December. Termination must be made in writing by registered letter or as an electronically signed PDF."],
       ["Wird ein zunächst unbefristetes Untermietverhältnis durch den Eigentümer oder die Verwaltung infolge einer geplanten Sanierung, Renovation, Umnutzung oder anderweitiger baulicher Massnahmen gekündigt, so gilt ab dem Zeitpunkt, an dem dem Hauptmieter die Kündigung des Hauptmietverhältnisses mitgeteilt wird, eine analoge Schutzfrist: Eine Kündigung durch den Untermieter ist in den letzten sechs Monaten vor dem festgelegten Räumungstermin ausgeschlossen. Der Untermieter verpflichtet sich, das Zimmer bzw. die Wohnung bis zum vereinbarten Räumungstermin zu mieten und die entsprechenden Mietzinsen vollständig zu entrichten. Der Hauptmieter wird den Untermieter unverzüglich nach Kenntnisnahme der Sanierungs- oder Räumungspläne schriftlich darüber informieren.","If an initially open-ended sublease is terminated by the owner or the management due to a planned renovation, refurbishment, change of use or other structural measures, an analogous protection period applies from the moment the main tenant is notified of the termination of the main tenancy: termination by the subtenant is excluded during the last six months before the fixed vacating date. The subtenant undertakes to rent the room or apartment until the agreed vacating date and to pay the corresponding rent in full. The main tenant will inform the subtenant in writing immediately after becoming aware of the renovation or vacating plans."],
       ["Änderungen oder Ergänzungen dieses Vertrags bedürfen zu ihrer Gültigkeit der Zustimmung beider Parteien. Sie können in Textform, einschliesslich per E-Mail oder mittels elektronischer Signatur, vereinbart werden. Eine handschriftliche Unterzeichnung ist nicht erforderlich.","Changes or additions to this contract require the consent of both parties to be valid. They can be agreed in text form, including by email or by electronic signature. A handwritten signature is not required."],
@@ -1595,6 +1614,54 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
       }).join("");
     }
 
+    // Nachtrag/Verlaengerung (Text aus buildNachtragHTML im Admin) ins Englische uebersetzen
+    function translateNachtragHtml(html){
+      if(!html) return html;
+      let o = String(html);
+      o = o.replace(/<div class="print-banner">[\s\S]*?<\/div>/, "");
+      const ent = { "&auml;":"ä","&ouml;":"ö","&uuml;":"ü","&Auml;":"Ä","&Ouml;":"Ö","&Uuml;":"Ü","&middot;":"·","&szlig;":"ss" };
+      o = o.replace(/&(auml|ouml|uuml|Auml|Ouml|Uuml|middot|szlig);/g, (m) => ent[m] || m);
+      o = o.replace('<html lang="de">', '<html lang="en">');
+      const mon = { Januar:"January", Februar:"February", "März":"March", April:"April", Mai:"May", Juni:"June", Juli:"July", August:"August", September:"September", Oktober:"October", November:"November", Dezember:"December" };
+      o = o.replace(/(\d{1,2})\. (Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember) (\d{4})/g, (_m, d, m, y) => `${d} ${mon[m]} ${y}`);
+      const ord = (n) => { n = +n; return n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th")); };
+      o = o.replace(/ im (\d+)\. Obergeschoss/g, (_m, n) => ` on the ${ord(n)} floor`).replace(/, (\d+)\. Obergeschoss/g, (_m, n) => `, ${ord(n)} floor`)
+           .replace(/ im (\d+)\. Untergeschoss/g, (_m, n) => ` on basement level ${n}`).replace(/, (\d+)\. Untergeschoss/g, (_m, n) => `, basement level ${n}`)
+           .replace(/ im Erdgeschoss/g, " on the ground floor").replace(/, Erdgeschoss/g, ", ground floor")
+           .replace(/ im Untergeschoss/g, " in the basement").replace(/, Untergeschoss/g, ", basement")
+           .replace(/ im Dachgeschoss/g, " on the top floor").replace(/, Dachgeschoss/g, ", top floor");
+      o = o.replace(/betreffend das Mietobjekt Zimmer (\S+?)( on [^<]*?| in [^<]*?)? an der /g, (_m, z, w) => `regarding the rental object: room ${z}${w || ""} at `)
+           .replace(/betreffend das Mietobjekt Wohnung( on [^<]*?| in [^<]*?)? an der /g, (_m, w) => `regarding the rental object: the apartment${w || ""} at `)
+           .replace(/betreffend das Mietobjekt /g, "regarding the rental object ");
+      const P = [
+        ["<title>Nachtrag Untermietvertrag - ", "<title>Addendum to the Sublease Agreement - "],
+        ["Verlängerung · D&amp;T Homes", "Extension · D&amp;T Homes"],
+        ["Nachtrag zum Untermietvertrag", "Addendum to the Sublease Agreement"],
+        ["Zwischen der <strong>D&amp;T Partners GmbH</strong> (Hauptmieterin) und ", "Between <strong>D&amp;T Partners GmbH</strong> (main tenant) and "],
+        [" (Untermieter*in)", " (subtenant)"],
+        [" sowie <strong>", " and <strong>"],
+        [" (Mitmieter*in, solidarisch haftend)", " (co-tenant, jointly and severally liable)"],
+        ["Zwischen den Parteien besteht ein befristetes Untermietverhältnis betreffend das genannte Mietobjekt. Mit diesem Nachtrag vereinbaren die Parteien Folgendes:", "The parties have a fixed-term sublease for the rental object named above. With this addendum, the parties agree as follows:"],
+        ["1. Verlängerung", "1. Extension"],
+        ["Das bestehende, befristete Untermietverhältnis wird <strong>verlängert bis und mit ", "The existing fixed-term sublease is <strong>extended up to and including "],
+        [" Die Verlängerung gilt ab dem ", " The extension applies from "],
+        [" Das Mietverhältnis endet an diesem Datum automatisch, ohne dass es einer Kündigung bedarf, sofern keine weitere schriftliche Verlängerung vereinbart wird.", " The tenancy ends automatically on this date without notice of termination being required, unless a further written extension is agreed."],
+        ["2. Kündigung und Rückgabe", "2. Termination and return"],
+        ["Die Bestimmungen des Untermietvertrags zur Kündigung sowie zur Rückgabe des Mietobjekts bei Vertragsende gelten unverändert auch für die Verlängerungsdauer.", "The provisions of the sublease agreement on termination and on the return of the rental object at the end of the contract continue to apply unchanged during the extension period."],
+        ["3. Bauvorhaben", "3. Construction project"],
+        ["Der Untermieterin bzw. dem Untermieter ist bekannt, dass die Liegenschaft im Hinblick auf ein geplantes Bauvorhaben des Eigentümers nur befristet zur Verfügung steht. Sie bzw. er verpflichtet sich, den vereinbarten Rückgabetermin einzuhalten.", "The subtenant is aware that the property is only available for a limited period because of a construction project planned by the owner. The subtenant undertakes to comply with the agreed return date."],
+        ["4. Übrige Bestimmungen", "4. Other provisions"],
+        ["Sämtliche übrigen Bestimmungen des Untermietvertrags (insbesondere Mietzins, Nebenkosten, Kaution und Hausordnung) bleiben unverändert in Kraft.", "All other provisions of the sublease agreement (in particular rent, additional costs, deposit and house rules) remain in force unchanged."],
+        ["Dieser Nachtrag wird mit der Unterzeichnung durch beide Parteien gültig und bildet einen integrierenden Bestandteil des bestehenden Untermietvertrags.", "This addendum becomes valid when signed by both parties and forms an integral part of the existing sublease agreement."],
+        ['<div class="role">Untermieter*in</div>', '<div class="role">Subtenant</div>'],
+        ['<div class="role">Mitmieter*in</div>', '<div class="role">Co-tenant</div>'],
+        ['<div class="role">Hauptmieter</div>', '<div class="role">Main tenant</div>'],
+        ['<span class="lbl">Ort, Datum:</span>', '<span class="lbl">Place, date:</span>'],
+        ['<span class="lbl">Unterschrift:</span>', '<span class="lbl">Signature:</span>'],
+      ];
+      for (const [de, en] of P) o = o.split(de).join(en);
+      return o;
+    }
     function translateGermanHtml(html){
       if(!html) return html;
       let out = html;
@@ -1614,6 +1681,9 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
       out = out.replace(/(Nationality:<\/span>\s*<span class="pv">)([^<]*)(<\/span>)/g, (m,a,val,c) => a + translateNationality(val) + c);
       out = out.replace(/(\d+) Personen\b/g,'$1 persons').replace(/\beine Person\b/g,'one person').replace(/\b1 Person\b/g,'1 person');
       out = out.replace(/, im Erdgeschoss\./g, ', on the ground floor.').replace(/, im Dachgeschoss\./g, ', on the top floor.').replace(/, im (\d+)\. (Obergeschoss|Untergeschoss)\./g, (m,n,k) => { const o = (+n%100>=11&&+n%100<=13)?"th":({1:"st",2:"nd",3:"rd"}[+n%10]||"th"); return k==="Obergeschoss" ? `, on the ${n}${o} floor.` : `, on basement level ${n}.`; }).replace(/, im Untergeschoss\./g, ', in the basement.');
+      // Objektbezeichnungen im Anfangsmietzinsformular (z.B. "EG, ganze Wohnung (2.5 Zimmer)")
+      out = out.replace(/\((\d+(?:[.,]\d+)?) Zimmer\)/g, '($1 rooms)').replace(/, EG,/g, ', ground floor,').replace(/, DG,/g, ', top floor,')
+               .replace(/, (\d+)\.?\s?OG,/g, (m,n) => `, ${n}${(+n%100>=11&&+n%100<=13)?"th":({1:"st",2:"nd",3:"rd"}[+n%10]||"th")} floor,`);
       out = out.replace(/lang="de"/g,'lang="en"');
       return out;
     }
@@ -1784,6 +1854,15 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             let u = null;
             try { if (cd.doc_html_en) u = await genPdfFromHtml(cd.doc_html_en); } catch (e) { console.warn("EN PDF gen:", e); }
             setEnPdfs(u ? [{ name: "Parking Space Agreement (EN)", url: u }] : []); setEnPdfBusy(false);
+          })();
+          return;
+        }
+        if (contract.contract_type === "verlaengerung" || contract.contract_type === "nachtrag") {
+          // Nur der Nachtrag wird uebersetzt, nicht ein ganzer neuer Untermietvertrag
+          (async () => {
+            let u = null;
+            try { if (cd.doc_html) u = await genPdfFromHtml(translateNachtragHtml(cd.doc_html)); } catch (e) { console.warn("EN PDF gen:", e); }
+            setEnPdfs(u ? [{ name: "Extension: addendum to the sublease agreement (EN)", url: u }] : []); setEnPdfBusy(false);
           })();
           return;
         }
