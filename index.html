@@ -1930,7 +1930,7 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
             // Sprache: ?lang= hat Vorrang, sonst die Sprache aus dem Vertrag (sonst wären Statusmeldungen immer deutsch)
             let qLang = ""; try { qLang = new URLSearchParams(location.search).get("lang") || ""; } catch (_) {}
             const cdl = data.contract_data || {};
-            const vLang = qLang === "en" || qLang === "de" ? qLang : ([cdl.sprache, cdl.lang, cdl.bewerber && cdl.bewerber.sprache].includes("en") ? "en" : lang);
+            const vLang = qLang === "en" || qLang === "de" ? qLang : ([cdl.sprache, cdl.lang, cdl.bewerber && cdl.bewerber.sprache, cdl.person && cdl.person.sprache].includes("en") ? "en" : lang);
             if (vLang !== lang) setLang(vLang);
             const tv = (de, en) => (vLang === "en" ? en : de);
 
@@ -3579,13 +3579,13 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
     async function portalPost(body, sitzung) {
       const r = await fetch(PORTAL_API, { method: "POST", headers: { ...PORTAL_HDR, "Content-Type": "application/json", ...(sitzung ? { "x-portal-sitzung": sitzung } : {}) }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { const e = new Error(j.error || "Fehler"); e.status = r.status; throw e; }
+      if (!r.ok) { const e = new Error((window.__dtLang === "en" && j.error_en) || j.error || (window.__dtLang === "en" ? "Error" : "Fehler")); e.status = r.status; throw e; }
       return j;
     }
     async function portalForm(fd, sitzung) {
       const r = await fetch(PORTAL_API, { method: "POST", headers: { ...PORTAL_HDR, "x-portal-sitzung": sitzung }, body: fd });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) { const e = new Error(j.error || "Fehler"); e.status = r.status; throw e; }
+      if (!r.ok) { const e = new Error((window.__dtLang === "en" && j.error_en) || j.error || (window.__dtLang === "en" ? "Error" : "Fehler")); e.status = r.status; throw e; }
       return j;
     }
     function geraetName() {
@@ -3623,6 +3623,7 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
       useEffect(() => { try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (_) { window.scrollTo(0, 0); } }, [seite]);
       const [sprWahl, setSprWahl] = useState(() => portalSpracheStart());
       const lang = sprWahl || (daten && daten.mieter.sprache) || (info && info.sprache) || "de";
+      window.__dtLang = lang;
       const wechsle = (l) => { pSpeicher.set("dt_portal_sprache", l); setSprWahl(l); };
       const t = (de, en) => (lang === "en" ? en : de);
 
@@ -4674,6 +4675,7 @@ ${_befEN ? "" : `      <p class="clause"><span class="cn">11.3</span>If an initi
       const letzter = pSpeicher.get("dt_portal_letzter");
       const [lang, setLang] = useState(() => portalSpracheStart() || ((navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en"));
       const wechsle = (l) => { pSpeicher.set("dt_portal_sprache", l); setLang(l); };
+      window.__dtLang = lang;
       const t = (de, en) => (lang === "en" ? en : de);
       const [email, setEmail] = useState("");
       const [ok, setOk] = useState(false);
