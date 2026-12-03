@@ -504,7 +504,7 @@
     (function(){
       if (window.__ibFehlerAktiv) return; window.__ibFehlerAktiv = true;
       var gesendet = 0, zuletzt = {};
-      var IGNORIEREN = /ResizeObserver loop|Script error\.?$|Load failed$|NetworkError when attempting|Failed to fetch$|AbortError|chrome-extension:|moz-extension:|safari-extension:/i;
+      var IGNORIEREN = /ResizeObserver loop|Script error\.?$|Load failed$|NetworkError when attempting|Failed to fetch$|AbortError|chrome-extension:|moz-extension:|safari-extension:|__firefox__|window\.ethereum|__gCrWeb|__AutoFill|webkit\.messageHandlers|instantSearchSDKJSBridge|zaloJSV2|Java exception was raised|vid_mate|Can.t find variable: (bytedance|_AutofillCallbackHandler|setIOSParameters)/i;
       window.__ibLetzterFehler = "";
       var _ce = console.error.bind(console);
       console.error = function(){
