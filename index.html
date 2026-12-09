@@ -527,7 +527,17 @@
           });
         } catch(_e) {}
       };
-      window.addEventListener("error", function(e){ window.meldeFehler("JavaScript", e && e.message, { datei: e && e.filename, zeile: e && e.lineno }); });
+      // Zeilen der eigenen Skripte in der ausgelieferten Seite (setzt build.cjs). Fehler, deren Zeile ausserhalb liegt
+      // (z.B. auf CSS zeigt), stammen von Code, den der Browser selbst einschleust (Chrome iOS, Uebersetzer, Autofill).
+      var SKRIPT_ZEILEN = (function(){ try { return JSON.parse("__IB_SKRIPT_ZEILEN__"); } catch(_e) { return null; } })();
+      function fremdeZeile(e){
+        if (!SKRIPT_ZEILEN || !e || !e.lineno) return false;
+        var f = String(e.filename || "").split("#")[0].split("?")[0];
+        if (f && f !== location.href.split("#")[0].split("?")[0]) return false;
+        for (var i = 0; i < SKRIPT_ZEILEN.length; i++) if (e.lineno >= SKRIPT_ZEILEN[i][0] && e.lineno <= SKRIPT_ZEILEN[i][1]) return false;
+        return true;
+      }
+      window.addEventListener("error", function(e){ if (fremdeZeile(e)) return; window.meldeFehler("JavaScript", e && e.message, { datei: e && e.filename, zeile: e && e.lineno }); });
       window.addEventListener("unhandledrejection", function(e){ var r = e && e.reason; window.meldeFehler("Promise", r && r.message ? r.message : String(r)); });
       var _alert = window.alert;
       window.alert = function(m){

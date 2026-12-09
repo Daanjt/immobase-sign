@@ -21,5 +21,10 @@ h = h.replace(/<script[^>]*@babel\/standalone[^>]*><\/script>\s*/g, "");
 const fremd = h.match(/<script[^>]+src="https?:\/\/[^"]+"/g);
 if (fremd) throw new Error("Externe Skripte gefunden: " + fremd.join(", "));
 for (const m of h.matchAll(/<script[^>]+src="(\/vendor\/[^"]+)"/g)) if (!fs.existsSync(path.join(OUT, m[1]))) throw new Error("Fehlt: " + m[1]);
+// Zeilenbereiche der Inline-Skripte fuer die Fehlerueberwachung (Platzhalter steht auf einer Zeile, Zeilen verschieben sich nicht)
+{ const zeilen = [], lines = h.split("\n"); let start = 0;
+  lines.forEach((l, i) => { if (!start && /<script(?![^>]*\bsrc=)[^>]*>/.test(l)) start = i + 1; if (start && /<\/script>/.test(l)) { zeilen.push([start, i + 1]); start = 0; } });
+  if (!h.includes("__IB_SKRIPT_ZEILEN__")) throw new Error("Platzhalter __IB_SKRIPT_ZEILEN__ fehlt");
+  h = h.replace("__IB_SKRIPT_ZEILEN__", JSON.stringify(zeilen).replace(/"/g, '\\"')); }
 fs.writeFileSync(path.join(OUT, "index.html"), h);
 console.log("index.html: " + anzahl + " Skript(e) vorkompiliert, Bibliotheken aus /vendor");
