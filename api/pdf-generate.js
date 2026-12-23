@@ -134,7 +134,10 @@ async function generatePdf(req, res) {
     res.statusCode = 200;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Length', pdfBuffer.length);
-    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+    // Dateiname kann Umlaute/Sonderzeichen enthalten (z.B. Mieternamen): ASCII-Fallback + RFC 5987 fuer UTF-8
+    const fnRoh = String(filename || 'dokument.pdf');
+    const fnAscii = fnRoh.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_');
+    res.setHeader('Content-Disposition', `inline; filename="${fnAscii}"; filename*=UTF-8''${encodeURIComponent(fnRoh)}`);
     res.setHeader('Cache-Control', 'no-store');
     return res.end(Buffer.from(pdfBuffer));
   } finally {
